@@ -50,6 +50,47 @@ final class NamespacePrefixPlanner
         NamespacePrefixes $moreSpecificNamespacePrefixes,
         bool $forceRelativeReferences
     ): ?NamespacePrefixPlan {
+        $namespacePrefixPlan = $this->planIgnoring(
+            $file,
+            $namespacePrefix,
+            $moreSpecificNamespacePrefixes,
+            $forceRelativeReferences,
+            SymbolReferences::create(),
+        );
+
+        if ($namespacePrefixPlan instanceof NamespacePrefixPlan) {
+            return $namespacePrefixPlan;
+        }
+
+        if ($forceRelativeReferences) {
+            return null;
+        }
+
+        $symbolReferencesToClassNamedLikeNamespace = self::symbolReferencesToClassNamedLikeNamespace(
+            $file,
+            $namespacePrefix,
+        );
+
+        if ([] === $symbolReferencesToClassNamedLikeNamespace->toArray()) {
+            return null;
+        }
+
+        return $this->planIgnoring(
+            $file,
+            $namespacePrefix,
+            $moreSpecificNamespacePrefixes,
+            $forceRelativeReferences,
+            $symbolReferencesToClassNamedLikeNamespace,
+        );
+    }
+
+    private function planIgnoring(
+        File $file,
+        NamespacePrefix $namespacePrefix,
+        NamespacePrefixes $moreSpecificNamespacePrefixes,
+        bool $forceRelativeReferences,
+        SymbolReferences $ignoredSymbolReferences
+    ): ?NamespacePrefixPlan {
         $lastNamespaceSegment = $namespacePrefix->lastNamespaceSegment()->toString();
 
         if (\in_array(\strtolower($lastNamespaceSegment), self::RESERVED_NAMES, true)) {
@@ -138,6 +179,10 @@ final class NamespacePrefixPlanner
                 continue;
             }
 
+            if (\in_array($symbolReference, $ignoredSymbolReferences->toArray(), true)) {
+                continue;
+            }
+
             $spelling = self::newSpelling(
                 $symbolReference,
                 $file,
@@ -161,7 +206,10 @@ final class NamespacePrefixPlanner
 
         $respellings = Respellings::create(...$respellingsSoFar);
 
-        if (!$namespaceIsInsideNamespacePrefix) {
+        if (
+            !$namespaceIsInsideNamespacePrefix
+            && !$requiresNamespacePrefixImport
+        ) {
             $requiresNamespacePrefixImport = !$namespaceIsOrContainsNamespacePrefix;
         }
 
@@ -276,6 +324,25 @@ final class NamespacePrefixPlanner
             $requiresNamespacePrefixImport,
             Imports::create(...$removedImports),
         );
+    }
+
+    private static function symbolReferencesToClassNamedLikeNamespace(
+        File $file,
+        NamespacePrefix $namespacePrefix
+    ): SymbolReferences {
+        $namespace = $file->namespace();
+
+        return SymbolReferences::create(...\array_filter($file->symbolReferences()->toArray(), static function (SymbolReference $symbolReference) use ($namespace, $namespacePrefix): bool {
+            $fullyQualifiedName = $symbolReference->fullyQualifiedName();
+
+            if (!$fullyQualifiedName instanceof FullyQualifiedName) {
+                return false;
+            }
+
+            return $symbolReference->symbolKind()->isClassLike()
+                && $fullyQualifiedName->is($namespacePrefix)
+                && $namespace->is($fullyQualifiedName);
+        }));
     }
 
     private static function isNoLongerReferenced(
@@ -476,7 +543,19 @@ final class NamespacePrefixPlanner
 
         if ($namespaceIsOrContainsNamespacePrefix) {
             if ($namespace->is($fullyQualifiedName)) {
-                return null;
+                if ($isFunctionOrConstant) {
+                    return null;
+                }
+
+                $requiresNamespacePrefixImport = true;
+
+                $newSpelling = Spelling::fromString($namespacePrefix->lastNamespaceSegment()->toString());
+
+                if ($spelling->equals($newSpelling)) {
+                    return null;
+                }
+
+                return $newSpelling;
             }
 
             $newSpelling = $namespace->relativeName($fullyQualifiedName);

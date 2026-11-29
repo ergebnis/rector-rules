@@ -4,13 +4,13 @@
 
 The following versions of `ergebnis/rector-rules` have active support:
 
-- `^1.22.2`
+- `^1.22.3`
 
 ## Unsupported Versions
 
 The following versions of `ergebnis/rector-rules` have reached their end of life:
 
-- `<1.22.2`
+- `<1.22.3`
 
 ## Reporting a Vulnerability
 

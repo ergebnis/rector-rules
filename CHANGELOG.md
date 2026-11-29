@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 For a full diff see [`1.22.2...main`][1.22.2...main].
 
+### Fixed
+
+- Adjusted `Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector` to remove imports of parent namespaces that are no longer referenced ([#520]), by [@localheinz]
+
 ## [`1.22.2`][1.22.2]
 
 For a full diff see [`1.22.1...1.22.2`][1.22.1...1.22.2].
@@ -649,5 +653,6 @@ For a full diff see [`fd198f0...0.1.0`][fd198f0...0.1.0].
 [#506]: https://github.com/ergebnis/rector-rules/pull/506
 [#507]: https://github.com/ergebnis/rector-rules/pull/507
 [#508]: https://github.com/ergebnis/rector-rules/pull/508
+[#520]: https://github.com/ergebnis/rector-rules/pull/520
 
 [@localheinz]: https://github.com/localheinz

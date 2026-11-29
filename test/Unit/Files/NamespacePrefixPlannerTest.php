@@ -170,10 +170,78 @@ final class NamespacePrefixPlannerTest extends AbstractFileTestCase
         self::assertFalse($namespacePrefixPlan->hasNamespacePrefixImport());
         self::assertTrue($namespacePrefixPlan->requiresNamespacePrefixImport());
 
-        $replacedImport = $namespacePrefixPlan->replacedImport();
+        $removedImports = $namespacePrefixPlan->removedImports()->toArray();
 
-        self::assertInstanceOf(Rules\Files\Import::class, $replacedImport);
-        self::assertSame('Smarty', $replacedImport->fullyQualifiedName()->toString());
+        self::assertCount(1, $removedImports);
+        self::assertSame('Smarty', $removedImports[0]->fullyQualifiedName()->toString());
+    }
+
+    public function testPlanReturnsPlanThatRemovesImportOfParentNamespaceThatIsNoLongerReferenced(): void
+    {
+        $namespacePrefixPlan = $this->plan(
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                use Symfony\Component;
+
+                final class Kernel
+                {
+                    public function handle(Component\HttpFoundation\Request $request): Component\HttpFoundation\Response
+                    {
+                    }
+                }
+                PHP,
+            'Symfony\Component\HttpFoundation',
+            false,
+        );
+
+        self::assertInstanceOf(Rules\Files\NamespacePrefixPlan::class, $namespacePrefixPlan);
+
+        $expectedRespellings = [
+            'Component\HttpFoundation\Request -> HttpFoundation\Request',
+            'Component\HttpFoundation\Response -> HttpFoundation\Response',
+        ];
+
+        self::assertSame($expectedRespellings, self::describeRespellings($namespacePrefixPlan));
+        self::assertTrue($namespacePrefixPlan->requiresNamespacePrefixImport());
+
+        $removedImports = $namespacePrefixPlan->removedImports()->toArray();
+
+        self::assertCount(1, $removedImports);
+        self::assertSame('Symfony\Component', $removedImports[0]->fullyQualifiedName()->toString());
+    }
+
+    public function testPlanReturnsPlanThatKeepsImportOfParentNamespaceThatIsStillReferenced(): void
+    {
+        $namespacePrefixPlan = $this->plan(
+            <<<'PHP'
+                <?php
+
+                namespace App;
+
+                use Symfony\Component;
+
+                final class Kernel
+                {
+                    public function handle(Component\HttpFoundation\Request $request): Component\Console\Output\OutputInterface
+                    {
+                    }
+                }
+                PHP,
+            'Symfony\Component\HttpFoundation',
+            false,
+        );
+
+        self::assertInstanceOf(Rules\Files\NamespacePrefixPlan::class, $namespacePrefixPlan);
+
+        $expectedRespellings = [
+            'Component\HttpFoundation\Request -> HttpFoundation\Request',
+        ];
+
+        self::assertSame($expectedRespellings, self::describeRespellings($namespacePrefixPlan));
+        self::assertSame([], $namespacePrefixPlan->removedImports()->toArray());
     }
 
     public function testPlanReturnsPlanWithNamesRelativeToNamespaceOfFileWhenReferencesAreNotForcedToBeRelativeToNamespacePrefix(): void
@@ -204,7 +272,7 @@ final class NamespacePrefixPlannerTest extends AbstractFileTestCase
 
         self::assertSame($expectedRespellings, self::describeRespellings($namespacePrefixPlan));
         self::assertTrue($namespacePrefixPlan->requiresNamespacePrefixImport());
-        self::assertNull($namespacePrefixPlan->replacedImport());
+        self::assertSame([], $namespacePrefixPlan->removedImports()->toArray());
     }
 
     private function plan(

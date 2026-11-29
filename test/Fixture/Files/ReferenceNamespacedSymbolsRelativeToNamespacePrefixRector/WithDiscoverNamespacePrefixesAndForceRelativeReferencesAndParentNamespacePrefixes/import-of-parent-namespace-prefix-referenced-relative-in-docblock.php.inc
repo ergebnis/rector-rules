@@ -18,7 +18,6 @@ final class RequestHolder
 
 namespace App;
 
-use Symfony\Component;
 use Symfony\Component\HttpFoundation;
 
 final class RequestHolder

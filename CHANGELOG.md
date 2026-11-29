@@ -11,6 +11,7 @@ For a full diff see [`1.22.2...main`][1.22.2...main].
 ### Fixed
 
 - Adjusted `Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector` to remove imports of parent namespaces that are no longer referenced ([#520]), by [@localheinz]
+- Adjusted `Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector` to respell references to a class named like the namespace of the file ([#521]), by [@localheinz]
 
 ## [`1.22.2`][1.22.2]
 
@@ -654,5 +655,6 @@ For a full diff see [`fd198f0...0.1.0`][fd198f0...0.1.0].
 [#507]: https://github.com/ergebnis/rector-rules/pull/507
 [#508]: https://github.com/ergebnis/rector-rules/pull/508
 [#520]: https://github.com/ergebnis/rector-rules/pull/520
+[#521]: https://github.com/ergebnis/rector-rules/pull/521
 
 [@localheinz]: https://github.com/localheinz

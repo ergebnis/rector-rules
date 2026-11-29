@@ -183,7 +183,7 @@ final class NamespacePrefixPlanner
                 continue;
             }
 
-            $spelling = self::newSpelling(
+            $targetSpelling = self::targetSpelling(
                 $symbolReference,
                 $file,
                 $namespacePrefix,
@@ -191,16 +191,23 @@ final class NamespacePrefixPlanner
                 $namespaceIsOrContainsNamespacePrefix,
                 $namespaceIsInsideNamespacePrefix,
                 $unavailableFirstNamespaceSegments,
-                $requiresNamespacePrefixImport,
             );
 
-            if (null === $spelling) {
+            if (!$targetSpelling instanceof TargetSpelling) {
+                continue;
+            }
+
+            if ($targetSpelling->isRelativeToNamespacePrefix()) {
+                $requiresNamespacePrefixImport = true;
+            }
+
+            if (self::isSpelledAs($symbolReference, $targetSpelling->spelling())) {
                 continue;
             }
 
             $respellingsSoFar[] = Respelling::create(
                 $symbolReference,
-                $spelling,
+                $targetSpelling->spelling(),
             );
         }
 
@@ -481,16 +488,15 @@ final class NamespacePrefixPlanner
     /**
      * @param list<string> $unavailableFirstNamespaceSegments
      */
-    private static function newSpelling(
+    private static function targetSpelling(
         SymbolReference $symbolReference,
         File $file,
         NamespacePrefix $namespacePrefix,
         NamespacePrefixes $moreSpecificNamespacePrefixes,
         bool $namespaceIsOrContainsNamespacePrefix,
         bool $namespaceIsInsideNamespacePrefix,
-        array $unavailableFirstNamespaceSegments,
-        bool &$requiresNamespacePrefixImport
-    ): ?Spelling {
+        array $unavailableFirstNamespaceSegments
+    ): ?TargetSpelling {
         $fullyQualifiedName = $symbolReference->fullyQualifiedName();
 
         if (!$fullyQualifiedName instanceof FullyQualifiedName) {
@@ -547,15 +553,10 @@ final class NamespacePrefixPlanner
                     return null;
                 }
 
-                $requiresNamespacePrefixImport = true;
-
-                $newSpelling = Spelling::fromString($namespacePrefix->lastNamespaceSegment()->toString());
-
-                if ($spelling->equals($newSpelling)) {
-                    return null;
-                }
-
-                return $newSpelling;
+                return TargetSpelling::relativeToNamespacePrefix(
+                    self::spellingOfLastNamespaceSegment($namespacePrefix),
+                    $namespacePrefix,
+                );
             }
 
             $newSpelling = $namespace->relativeName($fullyQualifiedName);
@@ -567,27 +568,29 @@ final class NamespacePrefixPlanner
             ) {
                 return null;
             }
-        } else {
-            $newSpelling = self::nameRelativeToNamespacePrefixOrNamespaceOfContainingFile(
-                $fullyQualifiedName,
-                $namespacePrefix,
-                $namespace,
-                $namespaceIsInsideNamespacePrefix,
-                $unavailableFirstNamespaceSegments,
-                $requiresNamespacePrefixImport,
-                $symbolReference->location()->isCode() && $isFunctionOrConstant,
-            );
+
+            return TargetSpelling::relativeToNamespaceOfFile($newSpelling);
         }
 
+        return self::nameRelativeToNamespacePrefixOrNamespaceOfContainingFile(
+            $fullyQualifiedName,
+            $namespacePrefix,
+            $namespace,
+            $namespaceIsInsideNamespacePrefix,
+            $unavailableFirstNamespaceSegments,
+            $symbolReference->location()->isCode() && $isFunctionOrConstant,
+        );
+    }
+
+    private static function isSpelledAs(
+        SymbolReference $symbolReference,
+        Spelling $spelling
+    ): bool {
         if ($symbolReference->location()->isCode()) {
-            if ($spelling->withoutLeadingBackslash() === $newSpelling->toString()) {
-                return null;
-            }
-        } elseif ($spelling->equals($newSpelling)) {
-            return null;
+            return $symbolReference->spelling()->withoutLeadingBackslash() === $spelling->toString();
         }
 
-        return $newSpelling;
+        return $symbolReference->spelling()->equals($spelling);
     }
 
     /**
@@ -599,9 +602,8 @@ final class NamespacePrefixPlanner
         FileNamespace $namespace,
         bool $namespaceIsInsideNamespacePrefix,
         array $unavailableFirstNamespaceSegments,
-        bool &$requiresNamespacePrefixImport,
         bool $requiresQualifiedName
-    ): Spelling {
+    ): TargetSpelling {
         if (
             $namespaceIsInsideNamespacePrefix
             && $namespace->contains($fullyQualifiedName)
@@ -620,21 +622,30 @@ final class NamespacePrefixPlanner
                     || \count($namespaceSegments) > 1
                 )
             ) {
-                return $name;
+                return TargetSpelling::relativeToNamespaceOfFile($name);
             }
         }
 
-        $requiresNamespacePrefixImport = true;
-
         if ($fullyQualifiedName->is($namespacePrefix)) {
-            return Spelling::fromString($namespacePrefix->lastNamespaceSegment()->toString());
+            return TargetSpelling::relativeToNamespacePrefix(
+                self::spellingOfLastNamespaceSegment($namespacePrefix),
+                $namespacePrefix,
+            );
         }
 
-        return Spelling::fromString(\sprintf(
-            '%s\\%s',
-            $namespacePrefix->lastNamespaceSegment()->toString(),
-            $fullyQualifiedName->relativeTo($namespacePrefix)->toString(),
-        ));
+        return TargetSpelling::relativeToNamespacePrefix(
+            Spelling::fromString(\sprintf(
+                '%s\\%s',
+                self::spellingOfLastNamespaceSegment($namespacePrefix)->toString(),
+                $fullyQualifiedName->relativeTo($namespacePrefix)->toString(),
+            )),
+            $namespacePrefix,
+        );
+    }
+
+    private static function spellingOfLastNamespaceSegment(NamespacePrefix $namespacePrefix): Spelling
+    {
+        return Spelling::fromString($namespacePrefix->lastNamespaceSegment()->toString());
     }
 
     private function resolvesToSameNames(

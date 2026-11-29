@@ -20,6 +20,7 @@ use Ergebnis\Rector\Rules;
  * @covers \Ergebnis\Rector\Rules\Files\NamespacePrefixPlanner
  * @covers \Ergebnis\Rector\Rules\Files\Respelling
  * @covers \Ergebnis\Rector\Rules\Files\Respellings
+ * @covers \Ergebnis\Rector\Rules\Files\TargetSpelling
  *
  * @uses \Ergebnis\Rector\Rules\Files\ClassLikeName
  * @uses \Ergebnis\Rector\Rules\Files\ClassLikeNames

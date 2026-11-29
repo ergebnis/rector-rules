@@ -608,10 +608,8 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector extends Re
             $namespacePrefixPlan->respellings(),
         );
 
-        $replacedImport = $namespacePrefixPlan->replacedImport();
-
-        if ($replacedImport instanceof Import) {
-            $useItem = $replacedImport->useItem();
+        foreach ($namespacePrefixPlan->removedImports()->toArray() as $removedImport) {
+            $useItem = $removedImport->useItem();
 
             if ($useItem instanceof Node\UseItem) {
                 self::removeImport(

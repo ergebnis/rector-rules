@@ -202,10 +202,32 @@ final class NamespacePrefixPlanner
             }
         }
 
-        $importsAfterwards = [];
+        $removedImports = [];
+
+        if ($replacedImport instanceof Import) {
+            $removedImports[] = $replacedImport;
+        }
 
         foreach ($classImports as $import) {
             if ($import === $replacedImport) {
+                continue;
+            }
+
+            if (!NamespacePrefix::fromString($import->fullyQualifiedName()->toString())->isNamespacePrefixOf($namespacePrefix)) {
+                continue;
+            }
+
+            if (!self::isNoLongerReferenced($file, $respellings, $import)) {
+                continue;
+            }
+
+            $removedImports[] = $import;
+        }
+
+        $importsAfterwards = [];
+
+        foreach ($classImports as $import) {
+            if (\in_array($import, $removedImports, true)) {
                 continue;
             }
 
@@ -252,8 +274,56 @@ final class NamespacePrefixPlanner
             $respellings,
             $hasNamespacePrefixImport,
             $requiresNamespacePrefixImport,
-            $replacedImport,
+            Imports::create(...$removedImports),
         );
+    }
+
+    private static function isNoLongerReferenced(
+        File $file,
+        Respellings $respellings,
+        Import $import
+    ): bool {
+        $isReferenced = false;
+
+        foreach ($file->symbolReferences()->toArray() as $symbolReference) {
+            if (!self::isSpelledRelativeToImport($symbolReference, $symbolReference->spelling(), $import)) {
+                continue;
+            }
+
+            $isReferenced = true;
+
+            $spelling = $respellings->spellingOf($symbolReference);
+
+            if (!$spelling instanceof Spelling) {
+                return false;
+            }
+
+            if (self::isSpelledRelativeToImport($symbolReference, $spelling, $import)) {
+                return false;
+            }
+        }
+
+        return $isReferenced;
+    }
+
+    private static function isSpelledRelativeToImport(
+        SymbolReference $symbolReference,
+        Spelling $spelling,
+        Import $import
+    ): bool {
+        if ($spelling->isFullyQualified()) {
+            return false;
+        }
+
+        if (
+            $symbolReference->location()->isCode()
+            && !$symbolReference->symbolKind()->isClassLike()
+            && $spelling->isUnqualified()
+        ) {
+            return false;
+        }
+
+        return $import->hasLocalName(LocalName::fromString($spelling->leadingSegment()));
     }
 
     /**

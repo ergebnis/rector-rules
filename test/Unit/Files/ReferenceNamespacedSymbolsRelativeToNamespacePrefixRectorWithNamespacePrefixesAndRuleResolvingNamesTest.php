@@ -48,6 +48,7 @@ use Rector\Testing;
  * @uses \Ergebnis\Rector\Rules\Files\SymbolReference
  * @uses \Ergebnis\Rector\Rules\Files\SymbolReferenceLocation
  * @uses \Ergebnis\Rector\Rules\Files\SymbolReferences
+ * @uses \Ergebnis\Rector\Rules\Files\TargetSpelling
  * @uses \Ergebnis\Rector\Rules\Test\Double\Files\RenameVariableOfParameterWithResolvedTypeRector
  */
 final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorWithNamespacePrefixesAndRuleResolvingNamesTest extends Testing\PHPUnit\AbstractRectorTestCase

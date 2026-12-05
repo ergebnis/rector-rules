@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8bdf315b01a8b0b7415e2c89af5e9b1d",
+    "content-hash": "3a5a2f1e1ce6b6fb0dfab059debd158a",
     "packages": [
         {
             "name": "nikic/php-parser",
@@ -606,24 +606,24 @@
         },
         {
             "name": "ergebnis/classy",
-            "version": "3.2.0",
+            "version": "3.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ergebnis/classy.git",
-                "reference": "d7f1bf1bd3f52ff422f79a51a2062f8d24eb020b"
+                "reference": "f4c4ca2adf2b74872a6acba823b0a7b411227bb6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ergebnis/classy/zipball/d7f1bf1bd3f52ff422f79a51a2062f8d24eb020b",
-                "reference": "d7f1bf1bd3f52ff422f79a51a2062f8d24eb020b",
+                "url": "https://api.github.com/repos/ergebnis/classy/zipball/f4c4ca2adf2b74872a6acba823b0a7b411227bb6",
+                "reference": "f4c4ca2adf2b74872a6acba823b0a7b411227bb6",
                 "shasum": ""
             },
             "require": {
                 "ext-tokenizer": "*",
-                "php": "~7.4.0 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0"
+                "php": "~7.4.0 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0 || ~8.7.0"
             },
             "require-dev": {
-                "ergebnis/composer-normalize": "^2.56.1",
+                "ergebnis/composer-normalize": "^2.57.0",
                 "ergebnis/data-provider": "^3.7.1",
                 "ergebnis/license": "^2.9.0",
                 "ergebnis/php-cs-fixer-config": "^6.64.3",
@@ -633,7 +633,7 @@
                 "fakerphp/faker": "^1.24.1",
                 "infection/infection": "~0.26.6",
                 "phpstan/extension-installer": "^1.4.3",
-                "phpstan/phpstan": "^2.2.13",
+                "phpstan/phpstan": "^2.3.7",
                 "phpstan/phpstan-deprecation-rules": "^2.0.5",
                 "phpstan/phpstan-phpunit": "^2.1.2",
                 "phpstan/phpstan-strict-rules": "^2.1.1",
@@ -648,7 +648,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "3.2-dev"
+                    "dev-main": "3.3-dev"
                 }
             },
             "autoload": {
@@ -681,7 +681,7 @@
                 "issues": "https://github.com/ergebnis/classy/issues",
                 "source": "https://github.com/ergebnis/classy"
             },
-            "time": "2026-11-19T13:09:56+00:00"
+            "time": "2026-11-24T15:42:02+00:00"
         },
         {
             "name": "ergebnis/composer-normalize",

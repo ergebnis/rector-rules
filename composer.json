@@ -23,7 +23,7 @@
     "rector/rector": "^2.8.4"
   },
   "require-dev": {
-    "ergebnis/classy": "^3.2.0",
+    "ergebnis/classy": "^3.3.0",
     "ergebnis/composer-normalize": "^2.58.0",
     "ergebnis/data-provider": "^3.8.0",
     "ergebnis/license": "^2.11.0",

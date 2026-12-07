@@ -105,38 +105,40 @@ final class NamespaceSegmentsTest extends Framework\TestCase
     }
 
     /**
-     * @dataProvider provideNamespaceSegmentsAndExpectedLastSegment
+     * @dataProvider provideValueAndExpectedLastSegment
      */
     public function testLastReturnsLastSegment(
-        Rules\Files\NamespaceSegments $namespaceSegments,
+        string $value,
         Rules\Files\NamespaceSegment $expectedLastSegment
     ): void {
+        $namespaceSegments = Rules\Files\NamespaceSegments::fromString($value);
+
         self::assertEquals($expectedLastSegment, $namespaceSegments->last());
     }
 
     /**
-     * @return \Generator<string, array{0: Rules\Files\NamespaceSegments, 1: Rules\Files\NamespaceSegment}>
+     * @return \Generator<string, array{0: string, 1: Rules\Files\NamespaceSegment}>
      */
-    public static function provideNamespaceSegmentsAndExpectedLastSegment(): iterable
+    public static function provideValueAndExpectedLastSegment(): iterable
     {
         $values = [
             'segments-one' => [
-                Rules\Files\NamespaceSegments::fromString('Example'),
+                'Example',
                 Rules\Files\NamespaceSegment::fromString('Example'),
             ],
             'segments-three' => [
-                Rules\Files\NamespaceSegments::fromString('Example\Core\Http'),
+                'Example\Core\Http',
                 Rules\Files\NamespaceSegment::fromString('Http'),
             ],
             'segments-two' => [
-                Rules\Files\NamespaceSegments::fromString('Example\Core'),
+                'Example\Core',
                 Rules\Files\NamespaceSegment::fromString('Core'),
             ],
         ];
 
-        foreach ($values as $key => [$namespaceSegments, $expectedLastSegment]) {
+        foreach ($values as $key => [$value, $expectedLastSegment]) {
             yield $key => [
-                $namespaceSegments,
+                $value,
                 $expectedLastSegment,
             ];
         }

@@ -87,81 +87,77 @@ final class NamespacePrefixTest extends Framework\TestCase
     }
 
     /**
-     * @dataProvider provideValueAndNamespaceSegmentCount
+     * @dataProvider provideNamespacePrefixAndExpectedNamespaceSegmentCount
      */
     public function testNamespaceSegmentCountReturnsNamespaceSegmentCount(
-        string $value,
-        int $namespaceSegmentCount
+        Rules\Files\NamespacePrefix $namespacePrefix,
+        int $expectedNamespaceSegmentCount
     ): void {
-        $namespacePrefix = Rules\Files\NamespacePrefix::fromString($value);
-
-        self::assertSame($namespaceSegmentCount, $namespacePrefix->namespaceSegmentCount());
+        self::assertSame($expectedNamespaceSegmentCount, $namespacePrefix->namespaceSegmentCount());
     }
 
     /**
-     * @return \Generator<string, array{0: string}>
+     * @return \Generator<string, array{0: Rules\Files\NamespacePrefix, 1: int}>
      */
-    public static function provideValueAndNamespaceSegmentCount(): iterable
+    public static function provideNamespacePrefixAndExpectedNamespaceSegmentCount(): iterable
     {
         $values = [
             'string-segments-1' => [
-                'Example',
+                Rules\Files\NamespacePrefix::fromString('Example'),
                 1,
             ],
             'string-segments-2' => [
-                'Example\Core',
+                Rules\Files\NamespacePrefix::fromString('Example\Core'),
                 2,
             ],
             'string-segments-3' => [
-                'Example\Core\Http',
+                Rules\Files\NamespacePrefix::fromString('Example\Core\Http'),
                 3,
             ],
         ];
 
-        foreach ($values as $key => [$value, $segmentCount]) {
+        foreach ($values as $key => [$namespacePrefix, $expectedNamespaceSegmentCount]) {
             yield $key => [
-                $value,
-                $segmentCount,
+                $namespacePrefix,
+                $expectedNamespaceSegmentCount,
             ];
         }
     }
 
     /**
-     * @dataProvider provideValueAndLastNamespaceSegment
+     * @dataProvider provideNamespacePrefixAndExpectedLastNamespaceSegment
      */
     public function testLastNamespaceSegmentReturnsLastNamespaceSegment(
-        string $value,
-        string $lastNamespaceSegment
+        Rules\Files\NamespacePrefix $namespacePrefix,
+        Rules\Files\NamespaceSegment $expectedLastNamespaceSegment
     ): void {
-        $namespacePrefix = Rules\Files\NamespacePrefix::fromString($value);
-
-        self::assertSame($lastNamespaceSegment, $namespacePrefix->lastNamespaceSegment()->toString());
+        self::assertEquals($expectedLastNamespaceSegment, $namespacePrefix->lastNamespaceSegment());
     }
 
     /**
-     * @return \Generator<string, array{0: string, 1: string}>
+     * @return \Generator<string, array{0: Rules\Files\NamespacePrefix, 1: Rules\Files\NamespaceSegment}>
      */
-    public static function provideValueAndLastNamespaceSegment(): iterable
+    public static function provideNamespacePrefixAndExpectedLastNamespaceSegment(): iterable
     {
         $values = [
             'string-segments-one' => [
-                'Example',
-                'Example',
+                Rules\Files\NamespacePrefix::fromString('Example'),
+                Rules\Files\NamespaceSegment::fromString('Example'),
             ],
             'string-segments-three' => [
-                'Example\Core\Http',
-                'Http',
+                Rules\Files\NamespacePrefix::fromString('Example\Core\Http'),
+                Rules\Files\NamespaceSegment::fromString('Http'),
             ],
             'string-segments-two' => [
-                'Example\Core',
-                'Core',
+                Rules\Files\NamespacePrefix::fromString('Example\Core'),
+                Rules\Files\NamespaceSegment::fromString('Core'),
             ],
         ];
 
-        foreach ($values as $key => [$value, $lastSegment]) {
+        foreach ($values as $key => [$namespacePrefix, $expectedLastNamespaceSegment]) {
             yield $key => [
-                $value,
-                $lastSegment,
+                $namespacePrefix,
+                $expectedLastNamespaceSegment,
             ];
         }
     }

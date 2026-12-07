@@ -105,40 +105,38 @@ final class NamespaceSegmentsTest extends Framework\TestCase
     }
 
     /**
-     * @dataProvider provideValueAndExpectedLastSegment
+     * @dataProvider provideNamespaceSegmentsAndExpectedLastSegment
      */
     public function testLastReturnsLastSegment(
-        string $value,
-        string $expectedLastSegment
+        Rules\Files\NamespaceSegments $namespaceSegments,
+        Rules\Files\NamespaceSegment $expectedLastSegment
     ): void {
-        $namespaceSegments = Rules\Files\NamespaceSegments::fromString($value);
-
-        self::assertEquals(Rules\Files\NamespaceSegment::fromString($expectedLastSegment), $namespaceSegments->last());
+        self::assertEquals($expectedLastSegment, $namespaceSegments->last());
     }
 
     /**
-     * @return \Generator<string, array{0: string, 1: string}>
+     * @return \Generator<string, array{0: Rules\Files\NamespaceSegments, 1: Rules\Files\NamespaceSegment}>
      */
-    public static function provideValueAndExpectedLastSegment(): iterable
+    public static function provideNamespaceSegmentsAndExpectedLastSegment(): iterable
     {
         $values = [
             'segments-one' => [
-                'Example',
-                'Example',
+                Rules\Files\NamespaceSegments::fromString('Example'),
+                Rules\Files\NamespaceSegment::fromString('Example'),
             ],
             'segments-three' => [
-                'Example\Core\Http',
-                'Http',
+                Rules\Files\NamespaceSegments::fromString('Example\Core\Http'),
+                Rules\Files\NamespaceSegment::fromString('Http'),
             ],
             'segments-two' => [
-                'Example\Core',
-                'Core',
+                Rules\Files\NamespaceSegments::fromString('Example\Core'),
+                Rules\Files\NamespaceSegment::fromString('Core'),
             ],
         ];
 
-        foreach ($values as $key => [$value, $expectedLastSegment]) {
+        foreach ($values as $key => [$namespaceSegments, $expectedLastSegment]) {
             yield $key => [
-                $value,
+                $namespaceSegments,
                 $expectedLastSegment,
             ];
         }

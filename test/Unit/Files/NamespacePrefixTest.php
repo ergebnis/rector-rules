@@ -87,76 +87,80 @@ final class NamespacePrefixTest extends Framework\TestCase
     }
 
     /**
-     * @dataProvider provideNamespacePrefixAndExpectedNamespaceSegmentCount
+     * @dataProvider provideValueAndExpectedNamespaceSegmentCount
      */
     public function testNamespaceSegmentCountReturnsNamespaceSegmentCount(
-        Rules\Files\NamespacePrefix $namespacePrefix,
+        string $value,
         int $expectedNamespaceSegmentCount
     ): void {
+        $namespacePrefix = Rules\Files\NamespacePrefix::fromString($value);
+
         self::assertSame($expectedNamespaceSegmentCount, $namespacePrefix->namespaceSegmentCount());
     }
 
     /**
-     * @return \Generator<string, array{0: Rules\Files\NamespacePrefix, 1: int}>
+     * @return \Generator<string, array{0: string, 1: int}>
      */
-    public static function provideNamespacePrefixAndExpectedNamespaceSegmentCount(): iterable
+    public static function provideValueAndExpectedNamespaceSegmentCount(): iterable
     {
         $values = [
             'string-segments-1' => [
-                Rules\Files\NamespacePrefix::fromString('Example'),
+                'Example',
                 1,
             ],
             'string-segments-2' => [
-                Rules\Files\NamespacePrefix::fromString('Example\Core'),
+                'Example\Core',
                 2,
             ],
             'string-segments-3' => [
-                Rules\Files\NamespacePrefix::fromString('Example\Core\Http'),
+                'Example\Core\Http',
                 3,
             ],
         ];
 
-        foreach ($values as $key => [$namespacePrefix, $expectedNamespaceSegmentCount]) {
+        foreach ($values as $key => [$value, $expectedNamespaceSegmentCount]) {
             yield $key => [
-                $namespacePrefix,
+                $value,
                 $expectedNamespaceSegmentCount,
             ];
         }
     }
 
     /**
-     * @dataProvider provideNamespacePrefixAndExpectedLastNamespaceSegment
+     * @dataProvider provideValueAndExpectedLastNamespaceSegment
      */
     public function testLastNamespaceSegmentReturnsLastNamespaceSegment(
-        Rules\Files\NamespacePrefix $namespacePrefix,
+        string $value,
         Rules\Files\NamespaceSegment $expectedLastNamespaceSegment
     ): void {
+        $namespacePrefix = Rules\Files\NamespacePrefix::fromString($value);
+
         self::assertEquals($expectedLastNamespaceSegment, $namespacePrefix->lastNamespaceSegment());
     }
 
     /**
-     * @return \Generator<string, array{0: Rules\Files\NamespacePrefix, 1: Rules\Files\NamespaceSegment}>
+     * @return \Generator<string, array{0: string, 1: Rules\Files\NamespaceSegment}>
      */
-    public static function provideNamespacePrefixAndExpectedLastNamespaceSegment(): iterable
+    public static function provideValueAndExpectedLastNamespaceSegment(): iterable
     {
         $values = [
             'string-segments-one' => [
-                Rules\Files\NamespacePrefix::fromString('Example'),
+                'Example',
                 Rules\Files\NamespaceSegment::fromString('Example'),
             ],
             'string-segments-three' => [
-                Rules\Files\NamespacePrefix::fromString('Example\Core\Http'),
+                'Example\Core\Http',
                 Rules\Files\NamespaceSegment::fromString('Http'),
             ],
             'string-segments-two' => [
-                Rules\Files\NamespacePrefix::fromString('Example\Core'),
+                'Example\Core',
                 Rules\Files\NamespaceSegment::fromString('Core'),
             ],
         ];
 
-        foreach ($values as $key => [$namespacePrefix, $expectedLastNamespaceSegment]) {
+        foreach ($values as $key => [$value, $expectedLastNamespaceSegment]) {
             yield $key => [
-                $namespacePrefix,
+                $value,
                 $expectedLastNamespaceSegment,
             ];
         }

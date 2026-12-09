@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 For a full diff see [`1.22.3...main`][1.22.3...main].
 
+### Fixed
+
+- Adjusted `Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector` to respell references to symbols in the namespace of the file when forcing relative references ([#540]), by [@localheinz]
+
 ## [`1.22.3`][1.22.3]
 
 For a full diff see [`1.22.2...1.22.3`][1.22.2...1.22.3].
@@ -662,5 +666,6 @@ For a full diff see [`fd198f0...0.1.0`][fd198f0...0.1.0].
 [#508]: https://github.com/ergebnis/rector-rules/pull/508
 [#520]: https://github.com/ergebnis/rector-rules/pull/520
 [#521]: https://github.com/ergebnis/rector-rules/pull/521
+[#540]: https://github.com/ergebnis/rector-rules/pull/540
 
 [@localheinz]: https://github.com/localheinz

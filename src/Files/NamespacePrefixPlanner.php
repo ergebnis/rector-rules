@@ -448,10 +448,7 @@ final class NamespacePrefixPlanner
                     return true;
                 }
 
-                if (
-                    $forceRelativeReferences
-                    && !$spelling->isUnqualified()
-                ) {
+                if ($forceRelativeReferences) {
                     return true;
                 }
 

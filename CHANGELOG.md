@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 For a full diff see [`1.22.4...main`][1.22.4...main].
 
+### Changed
+
+- Required `rector/rector:^2.9.5` ([#544]), by [@localheinz]
+- Required `phpstan/phpstan:^2.4.0` ([#545]), by [@localheinz]
+- Required `nikic/php-parser:^5.10.0` ([#547]), by [@localheinz]
+
 ## [`1.22.4`][1.22.4]
 
 For a full diff see [`1.22.3...1.22.4`][1.22.3...1.22.4].
@@ -673,5 +679,8 @@ For a full diff see [`fd198f0...0.1.0`][fd198f0...0.1.0].
 [#520]: https://github.com/ergebnis/rector-rules/pull/520
 [#521]: https://github.com/ergebnis/rector-rules/pull/521
 [#540]: https://github.com/ergebnis/rector-rules/pull/540
+[#544]: https://github.com/ergebnis/rector-rules/pull/544
+[#545]: https://github.com/ergebnis/rector-rules/pull/545
+[#547]: https://github.com/ergebnis/rector-rules/pull/547
 
 [@localheinz]: https://github.com/localheinz

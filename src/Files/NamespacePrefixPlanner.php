@@ -93,14 +93,10 @@ final class NamespacePrefixPlanner
     ): ?NamespacePrefixPlan {
         $lastNamespaceSegment = $namespacePrefix->lastNamespaceSegment()->toString();
 
-        if (\in_array(\strtolower($lastNamespaceSegment), self::RESERVED_NAMES, true)) {
-            return null;
-        }
-
         $classImports = $file->imports()->ofSymbolKind(SymbolKind::classLike())->toArray();
 
         $hasNamespacePrefixImport = false;
-        $hasNamespacePrefixImportWithAlias = false;
+        $namespacePrefixImportWithAlias = null;
 
         foreach ($classImports as $import) {
             if (!$import->fullyQualifiedName()->is($namespacePrefix)) {
@@ -109,15 +105,26 @@ final class NamespacePrefixPlanner
 
             if ($import->hasLocalName(LocalName::fromString($lastNamespaceSegment))) {
                 $hasNamespacePrefixImport = true;
-            } else {
-                $hasNamespacePrefixImportWithAlias = true;
+
+                continue;
+            }
+
+            if (!$namespacePrefixImportWithAlias instanceof Import) {
+                $namespacePrefixImportWithAlias = $import;
             }
         }
 
+        $namespacePrefixSpelling = Spelling::fromString($lastNamespaceSegment);
+
         if (
-            $hasNamespacePrefixImportWithAlias
-            && !$hasNamespacePrefixImport
+            !$hasNamespacePrefixImport
+            && $namespacePrefixImportWithAlias instanceof Import
         ) {
+            $hasNamespacePrefixImport = true;
+            $namespacePrefixSpelling = Spelling::fromString($namespacePrefixImportWithAlias->localName()->toString());
+        }
+
+        if (\in_array(\strtolower($namespacePrefixSpelling->toString()), self::RESERVED_NAMES, true)) {
             return null;
         }
 
@@ -157,7 +164,7 @@ final class NamespacePrefixPlanner
         }
 
         $unavailableFirstNamespaceSegments = [
-            \strtolower($lastNamespaceSegment),
+            \strtolower($namespacePrefixSpelling->toString()),
         ];
 
         foreach ($classImports as $import) {
@@ -187,6 +194,7 @@ final class NamespacePrefixPlanner
                 $symbolReference,
                 $file,
                 $namespacePrefix,
+                $namespacePrefixSpelling,
                 $moreSpecificNamespacePrefixes,
                 $namespaceIsOrContainsNamespacePrefix,
                 $namespaceIsInsideNamespacePrefix,
@@ -489,6 +497,7 @@ final class NamespacePrefixPlanner
         SymbolReference $symbolReference,
         File $file,
         NamespacePrefix $namespacePrefix,
+        Spelling $namespacePrefixSpelling,
         NamespacePrefixes $moreSpecificNamespacePrefixes,
         bool $namespaceIsOrContainsNamespacePrefix,
         bool $namespaceIsInsideNamespacePrefix,
@@ -551,7 +560,7 @@ final class NamespacePrefixPlanner
                 }
 
                 return TargetSpelling::relativeToNamespacePrefix(
-                    self::spellingOfLastNamespaceSegment($namespacePrefix),
+                    $namespacePrefixSpelling,
                     $namespacePrefix,
                 );
             }
@@ -572,6 +581,7 @@ final class NamespacePrefixPlanner
         return self::nameRelativeToNamespacePrefixOrNamespaceOfContainingFile(
             $fullyQualifiedName,
             $namespacePrefix,
+            $namespacePrefixSpelling,
             $namespace,
             $namespaceIsInsideNamespacePrefix,
             $unavailableFirstNamespaceSegments,
@@ -596,6 +606,7 @@ final class NamespacePrefixPlanner
     private static function nameRelativeToNamespacePrefixOrNamespaceOfContainingFile(
         FullyQualifiedName $fullyQualifiedName,
         NamespacePrefix $namespacePrefix,
+        Spelling $namespacePrefixSpelling,
         FileNamespace $namespace,
         bool $namespaceIsInsideNamespacePrefix,
         array $unavailableFirstNamespaceSegments,
@@ -625,7 +636,7 @@ final class NamespacePrefixPlanner
 
         if ($fullyQualifiedName->is($namespacePrefix)) {
             return TargetSpelling::relativeToNamespacePrefix(
-                self::spellingOfLastNamespaceSegment($namespacePrefix),
+                $namespacePrefixSpelling,
                 $namespacePrefix,
             );
         }
@@ -633,16 +644,11 @@ final class NamespacePrefixPlanner
         return TargetSpelling::relativeToNamespacePrefix(
             Spelling::fromString(\sprintf(
                 '%s\\%s',
-                self::spellingOfLastNamespaceSegment($namespacePrefix)->toString(),
+                $namespacePrefixSpelling->toString(),
                 $fullyQualifiedName->relativeTo($namespacePrefix)->toString(),
             )),
             $namespacePrefix,
         );
-    }
-
-    private static function spellingOfLastNamespaceSegment(NamespacePrefix $namespacePrefix): Spelling
-    {
-        return Spelling::fromString($namespacePrefix->lastNamespaceSegment()->toString());
     }
 
     private function resolvesToSameNames(

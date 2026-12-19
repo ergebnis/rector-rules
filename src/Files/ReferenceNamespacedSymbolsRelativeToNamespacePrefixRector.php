@@ -625,6 +625,7 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector extends Re
             $namespacePrefixPlan->hasNamespacePrefixImport(),
             $moreSpecificNamespacePrefixes,
             $namespacePrefixPlan->requiresNamespacePrefixImport(),
+            $namespacePrefixPlan->unusedImports(),
         );
 
         self::separateAddedLastImportFromNextStatement($containerNode);
@@ -946,8 +947,13 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector extends Re
         NamespacePrefix $namespacePrefix,
         bool $hasNamespacePrefixImport,
         NamespacePrefixes $moreSpecificNamespacePrefixes,
-        bool $requiresNamespacePrefixImport
+        bool $requiresNamespacePrefixImport,
+        Imports $unusedImports
     ): void {
+        $unusedUseItems = \array_map(static function (Import $import): ?Node\UseItem {
+            return $import->useItem();
+        }, $unusedImports->toArray());
+
         /** @var ?int $firstMatchIndex */
         $firstMatchIndex = null;
 
@@ -984,6 +990,12 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector extends Re
                         $fullyQualifiedName->isDeclaredIn($namespacePrefix)
                         && !$fullyQualifiedName->isOrIsDeclaredInOneOf($moreSpecificNamespacePrefixes)
                     ) {
+                        if (\in_array($use, $unusedUseItems, true)) {
+                            $remainingUses[] = $use;
+
+                            continue;
+                        }
+
                         if (null === $firstMatchIndex) {
                             $firstMatchIndex = $index;
                         }
@@ -1039,6 +1051,12 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector extends Re
                         $fullyQualifiedName->isDeclaredIn($namespacePrefix)
                         && !$fullyQualifiedName->isOrIsDeclaredInOneOf($moreSpecificNamespacePrefixes)
                     ) {
+                        if (\in_array($use, $unusedUseItems, true)) {
+                            $remainingUses[] = $use;
+
+                            continue;
+                        }
+
                         if (null === $firstMatchIndex) {
                             $firstMatchIndex = $index;
                         }

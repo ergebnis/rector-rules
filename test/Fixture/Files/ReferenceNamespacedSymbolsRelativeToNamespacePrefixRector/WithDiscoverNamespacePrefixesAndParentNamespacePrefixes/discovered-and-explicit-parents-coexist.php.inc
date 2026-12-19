@@ -23,7 +23,7 @@ namespace App;
 
 use Symfony\Component\HttpFoundation;
 use Psr\Log;
-use Psr\Http;
+use Psr\Http\Message\ResponseInterface;
 
 final class Kernel
 {

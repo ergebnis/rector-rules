@@ -51,6 +51,7 @@ final class EditAction
 
 namespace App\Controller\User;
 
+use App\Controller\Contract\Arrayable;
 use App\Controller;
 use Psr\Http\Message\ResponseInterface;
 

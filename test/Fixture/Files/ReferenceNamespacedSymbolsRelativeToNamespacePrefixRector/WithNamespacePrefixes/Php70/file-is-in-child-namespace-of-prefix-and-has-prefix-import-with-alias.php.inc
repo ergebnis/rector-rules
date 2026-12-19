@@ -15,3 +15,20 @@ final class Router
 }
 
 ?>
+-----
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Controller as Foo;
+
+final class Router
+{
+    public function __construct(
+        Foo\DashboardController $dashboardController,
+        Foo\UserController $userController
+    ) {
+    }
+}
+
+?>

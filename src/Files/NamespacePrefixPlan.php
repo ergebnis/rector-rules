@@ -22,30 +22,35 @@ final class NamespacePrefixPlan
     private bool $hasNamespacePrefixImport;
     private bool $requiresNamespacePrefixImport;
     private Imports $removedImports;
+    private Imports $unusedImports;
 
     private function __construct(
         Respellings $respellings,
         bool $hasNamespacePrefixImport,
         bool $requiresNamespacePrefixImport,
-        Imports $removedImports
+        Imports $removedImports,
+        Imports $unusedImports
     ) {
         $this->respellings = $respellings;
         $this->hasNamespacePrefixImport = $hasNamespacePrefixImport;
         $this->requiresNamespacePrefixImport = $requiresNamespacePrefixImport;
         $this->removedImports = $removedImports;
+        $this->unusedImports = $unusedImports;
     }
 
     public static function create(
         Respellings $respellings,
         bool $hasNamespacePrefixImport,
         bool $requiresNamespacePrefixImport,
-        Imports $removedImports
+        Imports $removedImports,
+        Imports $unusedImports
     ): self {
         return new self(
             $respellings,
             $hasNamespacePrefixImport,
             $requiresNamespacePrefixImport,
             $removedImports,
+            $unusedImports,
         );
     }
 
@@ -67,5 +72,10 @@ final class NamespacePrefixPlan
     public function removedImports(): Imports
     {
         return $this->removedImports;
+    }
+
+    public function unusedImports(): Imports
+    {
+        return $this->unusedImports;
     }
 }

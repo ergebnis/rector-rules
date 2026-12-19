@@ -121,16 +121,26 @@ final class NamespacePrefixPlanner
             return null;
         }
 
-        $isMatchingImport = static function (Import $import) use ($namespacePrefix, $moreSpecificNamespacePrefixes): bool {
+        $isDeclaredInNamespacePrefix = static function (Import $import) use ($namespacePrefix, $moreSpecificNamespacePrefixes): bool {
             return !$import->fullyQualifiedName()->is($namespacePrefix)
                 && $import->fullyQualifiedName()->isDeclaredIn($namespacePrefix)
                 && !$import->fullyQualifiedName()->isOrIsDeclaredInOneOf($moreSpecificNamespacePrefixes);
+        };
+
+        $isMatchingImport = static function (Import $import) use ($file, $isDeclaredInNamespacePrefix): bool {
+            return $isDeclaredInNamespacePrefix($import)
+                && self::isReferenced($file, $import);
         };
 
         $matchingImports = \array_filter(
             $classImports,
             $isMatchingImport,
         );
+
+        $unusedImports = \array_filter($classImports, static function (Import $import) use ($file, $isDeclaredInNamespacePrefix): bool {
+            return $isDeclaredInNamespacePrefix($import)
+                && !self::isReferenced($file, $import);
+        });
 
         $hasMatchingImports = [] !== $matchingImports;
 
@@ -161,10 +171,7 @@ final class NamespacePrefixPlanner
         ];
 
         foreach ($classImports as $import) {
-            if (
-                $import->fullyQualifiedName()->isDeclaredIn($namespacePrefix)
-                && !$import->fullyQualifiedName()->isOrIsDeclaredInOneOf($moreSpecificNamespacePrefixes)
-            ) {
+            if ($isMatchingImport($import)) {
                 continue;
             }
 
@@ -330,6 +337,7 @@ final class NamespacePrefixPlanner
             $hasNamespacePrefixImport,
             $requiresNamespacePrefixImport,
             Imports::create(...$removedImports),
+            Imports::create(...\array_values($unusedImports)),
         );
     }
 
@@ -350,6 +358,19 @@ final class NamespacePrefixPlanner
                 && $fullyQualifiedName->is($namespacePrefix)
                 && $namespace->is($fullyQualifiedName);
         }));
+    }
+
+    private static function isReferenced(
+        File $file,
+        Import $import
+    ): bool {
+        foreach ($file->symbolReferences()->toArray() as $symbolReference) {
+            if (self::isSpelledRelativeToImport($symbolReference, $symbolReference->spelling(), $import)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function isNoLongerReferenced(

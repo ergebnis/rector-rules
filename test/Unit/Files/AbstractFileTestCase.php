@@ -18,6 +18,7 @@ use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor;
 use PhpParser\ParserFactory;
+use PHPStan\Reflection;
 use Rector\BetterPhpDocParser;
 use Rector\Testing;
 
@@ -27,6 +28,7 @@ abstract class AbstractFileTestCase extends Testing\PHPUnit\AbstractLazyTestCase
     {
         $fileReader = new Rules\Files\FileReader(
             $this->make(BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory::class),
+            $this->make(Reflection\ReflectionProvider::class),
             new Rules\Files\NameResolver(),
         );
 

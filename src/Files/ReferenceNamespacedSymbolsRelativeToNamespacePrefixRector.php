@@ -17,6 +17,7 @@ use Ergebnis\Rector\Rules;
 use PhpParser\Comment;
 use PhpParser\Node;
 use PHPStan\PhpDocParser\Ast;
+use PHPStan\Reflection;
 use Rector\BetterPhpDocParser;
 use Rector\ChangesReporting;
 use Rector\Comments;
@@ -51,7 +52,8 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector extends Re
 
     public function __construct(
         BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory $phpDocInfoFactory,
-        Comments\NodeDocBlock\DocBlockUpdater $docBlockUpdater
+        Comments\NodeDocBlock\DocBlockUpdater $docBlockUpdater,
+        Reflection\ReflectionProvider $reflectionProvider
     ) {
         $this->phpDocInfoFactory = $phpDocInfoFactory;
         $this->docBlockUpdater = $docBlockUpdater;
@@ -60,6 +62,7 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector extends Re
 
         $this->fileReader = new FileReader(
             $phpDocInfoFactory,
+            $reflectionProvider,
             $nameResolver,
         );
         $this->namespacePrefixDiscoverer = new NamespacePrefixDiscoverer();

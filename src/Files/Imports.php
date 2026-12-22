@@ -23,6 +23,11 @@ final class Imports
      */
     private array $values;
 
+    /**
+     * @var array<string, self>
+     */
+    private array $importsBySymbolKind = [];
+
     private function __construct(Import ...$values)
     {
         $this->values = \array_values($values);
@@ -35,9 +40,15 @@ final class Imports
 
     public function ofSymbolKind(SymbolKind $symbolKind): self
     {
-        return new self(...\array_filter($this->values, static function (Import $value) use ($symbolKind): bool {
-            return $value->symbolKind()->equals($symbolKind);
-        }));
+        $key = $symbolKind->toString();
+
+        if (!\array_key_exists($key, $this->importsBySymbolKind)) {
+            $this->importsBySymbolKind[$key] = new self(...\array_filter($this->values, static function (Import $value) use ($symbolKind): bool {
+                return $value->symbolKind()->equals($symbolKind);
+            }));
+        }
+
+        return $this->importsBySymbolKind[$key];
     }
 
     public function forLocalName(LocalName $localName): ?Import

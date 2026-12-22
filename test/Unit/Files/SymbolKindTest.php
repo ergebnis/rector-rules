@@ -31,6 +31,7 @@ final class SymbolKindTest extends Framework\TestCase
     {
         $symbolKind = Rules\Files\SymbolKind::classLike();
 
+        self::assertSame('class-like', $symbolKind->toString());
         self::assertTrue($symbolKind->isClassLike());
         self::assertFalse($symbolKind->isConstant());
         self::assertFalse($symbolKind->isFunction());
@@ -40,6 +41,7 @@ final class SymbolKindTest extends Framework\TestCase
     {
         $symbolKind = Rules\Files\SymbolKind::constant();
 
+        self::assertSame('constant', $symbolKind->toString());
         self::assertFalse($symbolKind->isClassLike());
         self::assertTrue($symbolKind->isConstant());
         self::assertFalse($symbolKind->isFunction());
@@ -49,6 +51,7 @@ final class SymbolKindTest extends Framework\TestCase
     {
         $symbolKind = Rules\Files\SymbolKind::function();
 
+        self::assertSame('function', $symbolKind->toString());
         self::assertFalse($symbolKind->isClassLike());
         self::assertFalse($symbolKind->isConstant());
         self::assertTrue($symbolKind->isFunction());

@@ -23,6 +23,7 @@
     "PHPStan\\Reflection\\FunctionReflection",
     "PHPStan\\Reflection\\MethodReflection",
     "PHPStan\\Reflection\\ParametersAcceptorSelector",
+    "PHPStan\\Reflection\\ReflectionProvider",
     "PHPStan\\Type\\ObjectType",
     "PHPStan\\Type\\TypeCombinator",
     "Rector\\BetterPhpDocParser\\PhpDocInfo\\PhpDocInfo",

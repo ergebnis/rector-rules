@@ -20,6 +20,7 @@ use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
 use PhpParser\PhpVersion;
 use PHPStan\PhpDocParser\Ast;
+use PHPStan\Reflection;
 use Rector\BetterPhpDocParser;
 use Rector\PhpDocParser;
 use Rector\PhpParser;
@@ -59,14 +60,18 @@ final class FileReader
         'void',
     ];
     private const PATTERN_QUALIFIED_NAME_IN_TEXT = '/(?<![\\\\\w$])(\\\\?[a-zA-Z_][a-zA-Z0-9_]*(?:\\\\[a-zA-Z_][a-zA-Z0-9_]*)+)/';
+    private const PATTERN_CONSTANT_NAME = '/^[A-Z_][A-Z0-9_]*$/';
     private BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory $phpDocInfoFactory;
+    private Reflection\ReflectionProvider $reflectionProvider;
     private NameResolver $nameResolver;
 
     public function __construct(
         BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory $phpDocInfoFactory,
+        Reflection\ReflectionProvider $reflectionProvider,
         NameResolver $nameResolver
     ) {
         $this->phpDocInfoFactory = $phpDocInfoFactory;
+        $this->reflectionProvider = $reflectionProvider;
         $this->nameResolver = $nameResolver;
     }
 
@@ -503,25 +508,35 @@ final class FileReader
 
                 $spelling = Spelling::fromString($name);
 
+                $fullyQualifiedName = $this->nameResolver->resolve(
+                    $spelling,
+                    SymbolKind::classLike(),
+                    $namespace,
+                    $imports,
+                );
+
                 if (
                     $spelling->isUnqualified()
                     && !$imports->ofSymbolKind(SymbolKind::classLike())->forLocalName(LocalName::fromString($name)) instanceof Import
-                    && (
+                ) {
+                    if (
                         self::isKeywordInDocBlockType($name)
                         || \array_key_exists($name, $localTypeNames)
-                    )
-                ) {
-                    continue;
+                    ) {
+                        continue;
+                    }
+
+                    if (
+                        $phpDocNode instanceof Ast\Type\IdentifierTypeNode
+                        && $this->isGlobalConstant($name, $fullyQualifiedName)
+                    ) {
+                        continue;
+                    }
                 }
 
                 $symbolReferences[] = SymbolReference::inDocBlockType(
                     $spelling,
-                    $this->nameResolver->resolve(
-                        $spelling,
-                        SymbolKind::classLike(),
-                        $namespace,
-                        $imports,
-                    ),
+                    $fullyQualifiedName,
                     $node,
                     $phpDocNode,
                 );
@@ -563,6 +578,27 @@ final class FileReader
         }
 
         return $symbolReferences;
+    }
+
+    private function isGlobalConstant(
+        string $name,
+        ?FullyQualifiedName $fullyQualifiedName
+    ): bool {
+        if (\preg_match(self::PATTERN_CONSTANT_NAME, $name) !== 1) {
+            return false;
+        }
+
+        if (
+            $fullyQualifiedName instanceof FullyQualifiedName
+            && $this->reflectionProvider->hasClass($fullyQualifiedName->toString())
+        ) {
+            return false;
+        }
+
+        return $this->reflectionProvider->hasConstant(
+            new Node\Name\FullyQualified($name),
+            null,
+        );
     }
 
     private static function isKeywordInDocBlockType(string $name): bool

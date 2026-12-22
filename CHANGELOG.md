@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 For a full diff see [`1.23.0...main`][1.23.0...main].
 
+### Changed
+
+- Adjusted `Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector` to read files with fewer traversals of the syntax tree ([#549]), by [@localheinz]
+
 ### Fixed
 
 - Adjusted `Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector` to leave global constants in DocBlock types alone ([#548]), by [@localheinz]
@@ -693,5 +697,6 @@ For a full diff see [`fd198f0...0.1.0`][fd198f0...0.1.0].
 [#545]: https://github.com/ergebnis/rector-rules/pull/545
 [#547]: https://github.com/ergebnis/rector-rules/pull/547
 [#548]: https://github.com/ergebnis/rector-rules/pull/548
+[#549]: https://github.com/ergebnis/rector-rules/pull/549
 
 [@localheinz]: https://github.com/localheinz

@@ -233,12 +233,8 @@ final class FileReader
         /** @var array<int, true> $namesInImports */
         $namesInImports = [];
 
-        foreach ($nodeFinder->find($statements, static function (Node $node): bool {
-            return $node instanceof Node\Expr\FuncCall
-                || $node instanceof Node\Expr\ConstFetch
-                || $node instanceof Node\UseItem
-                || $node instanceof Node\Stmt\GroupUse;
-        }) as $node) {
+        /** @var list<Node\Name> $names */
+        $names = $nodeFinder->find($statements, static function (Node $node) use (&$namesInImports, &$symbolKinds): bool {
             if (
                 $node instanceof Node\Expr\FuncCall
                 && $node->name instanceof Node\Name
@@ -251,15 +247,11 @@ final class FileReader
             } elseif ($node instanceof Node\Stmt\GroupUse) {
                 $namesInImports[\spl_object_id($node->prefix)] = true;
             }
-        }
+
+            return $node instanceof Node\Name;
+        });
 
         $symbolReferences = [];
-
-        /** @var list<Node\Name> $names */
-        $names = $nodeFinder->findInstanceOf(
-            $statements,
-            Node\Name::class,
-        );
 
         foreach ($names as $name) {
             $identifier = \spl_object_id($name);
@@ -304,6 +296,10 @@ final class FileReader
         FileNamespace $namespace,
         Imports $imports
     ): array {
+        if (\PHP_VERSION_ID >= 80000) {
+            return [];
+        }
+
         $nodeFinder = new NodeFinder();
 
         $nodesWithAttributeComment = $nodeFinder->find($statements, static function (Node $node): bool {
@@ -419,7 +415,17 @@ final class FileReader
     ): array {
         $nodeFinder = new NodeFinder();
 
-        $nodesWithDocBlock = $nodeFinder->find($statements, static function (Node $node): bool {
+        /** @var list<Node\FunctionLike|Node\Stmt\ClassLike> $scopes */
+        $scopes = [];
+
+        $nodesWithDocBlock = $nodeFinder->find($statements, static function (Node $node) use (&$scopes): bool {
+            if (
+                $node instanceof Node\Stmt\ClassLike
+                || $node instanceof Node\FunctionLike
+            ) {
+                $scopes[] = $node;
+            }
+
             if (
                 $node instanceof Node\Stmt\Use_
                 || $node instanceof Node\Stmt\GroupUse
@@ -430,7 +436,7 @@ final class FileReader
             return null !== $node->getDocComment();
         });
 
-        $localTypeNamesOfNodes = $this->localTypeNamesOfNodes($statements);
+        $localTypeNamesOfNodes = $this->localTypeNamesOfNodes($scopes);
 
         $symbolReferences = [];
 
@@ -619,18 +625,13 @@ final class FileReader
     }
 
     /**
-     * @param list<Node\Stmt> $statements
+     * @param list<Node\FunctionLike|Node\Stmt\ClassLike> $scopes
      *
      * @return array<int, array<string, true>>
      */
-    private function localTypeNamesOfNodes(array $statements): array
+    private function localTypeNamesOfNodes(array $scopes): array
     {
         $nodeFinder = new NodeFinder();
-
-        $scopes = $nodeFinder->find($statements, static function (Node $node): bool {
-            return $node instanceof Node\Stmt\ClassLike
-                || $node instanceof Node\FunctionLike;
-        });
 
         $localTypeNamesOfNodes = [];
 

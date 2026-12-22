@@ -88,6 +88,33 @@ final class ImportsTest extends Framework\TestCase
         self::assertSame($expected, $imports->ofSymbolKind(Rules\Files\SymbolKind::classLike())->toArray());
     }
 
+    public function testOfSymbolKindReturnsSameImportsWhenSymbolKindIsSame(): void
+    {
+        $importOne = Rules\Files\Import::create(
+            Rules\Files\SymbolKind::classLike(),
+            Rules\Files\FullyQualifiedName::fromString('Symfony\Component\Mailer'),
+            Rules\Files\LocalName::fromString('Mailer'),
+        );
+        $importTwo = Rules\Files\Import::create(
+            Rules\Files\SymbolKind::function(),
+            Rules\Files\FullyQualifiedName::fromString('Symfony\Component\Mailer\send'),
+            Rules\Files\LocalName::fromString('send'),
+        );
+
+        $imports = Rules\Files\Imports::create(
+            $importOne,
+            $importTwo,
+        );
+
+        $classLikeImports = $imports->ofSymbolKind(Rules\Files\SymbolKind::classLike());
+        $functionImports = $imports->ofSymbolKind(Rules\Files\SymbolKind::function());
+
+        self::assertSame([$importOne], $classLikeImports->toArray());
+        self::assertSame([$importTwo], $functionImports->toArray());
+        self::assertSame($classLikeImports, $imports->ofSymbolKind(Rules\Files\SymbolKind::classLike()));
+        self::assertSame($functionImports, $imports->ofSymbolKind(Rules\Files\SymbolKind::function()));
+    }
+
     public function testForLocalNameReturnsNullWhenNoImportHasLocalName(): void
     {
         $imports = Rules\Files\Imports::create(Rules\Files\Import::create(

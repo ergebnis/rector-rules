@@ -11,6 +11,7 @@ For a full diff see [`1.23.0...main`][1.23.0...main].
 ### Changed
 
 - Adjusted `Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector` to read files with fewer traversals of the syntax tree ([#549]), by [@localheinz]
+- Adjusted `Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector` to cache imports by symbol kind ([#551]), by [@localheinz]
 
 ### Fixed
 
@@ -698,5 +699,6 @@ For a full diff see [`fd198f0...0.1.0`][fd198f0...0.1.0].
 [#547]: https://github.com/ergebnis/rector-rules/pull/547
 [#548]: https://github.com/ergebnis/rector-rules/pull/548
 [#549]: https://github.com/ergebnis/rector-rules/pull/549
+[#551]: https://github.com/ergebnis/rector-rules/pull/551
 
 [@localheinz]: https://github.com/localheinz

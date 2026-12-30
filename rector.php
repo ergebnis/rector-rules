@@ -24,6 +24,7 @@ return static function (Config\RectorConfig $rectorConfig): void {
         __DIR__ . '/src/',
         __DIR__ . '/test/Unit/',
         __DIR__ . '/.php-cs-fixer.php',
+        __DIR__ . '/composer-dependency-analyser.php',
         __DIR__ . '/rector.php',
     ]);
 

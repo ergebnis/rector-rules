@@ -75,13 +75,32 @@ final class SplitGuardClauseByConditionRector extends Rector\AbstractRector
             $node instanceof Node\Stmt\Else_
             || $node instanceof Node\Stmt\ElseIf_
         ) {
-            if (!self::hasBraces($node, $tokens)) {
+            if (self::tokenBeforeStatementsOf($node, $tokens) !== '{') {
                 return null;
             }
         }
 
+        $hasAlternativeSyntax = false;
+        $statementToKeep = null;
+
+        if ($node instanceof Node\Stmt\If_) {
+            $tokenBeforeStatements = self::tokenBeforeStatementsOf(
+                $node,
+                $tokens,
+            );
+
+            if ('' === $tokenBeforeStatements) {
+                return null;
+            }
+
+            if (':' === $tokenBeforeStatements) {
+                $hasAlternativeSyntax = true;
+                $statementToKeep = self::statementBeforeNextBranch($node);
+            }
+        }
+
         $statements = [];
-        $hasSplitEveryPreviousStatement = true;
+        $hasSplitEveryStatement = true;
         $hasSplitStatement = false;
 
         foreach ($node->stmts as $statement) {
@@ -89,14 +108,18 @@ final class SplitGuardClauseByConditionRector extends Rector\AbstractRector
                 return null;
             }
 
-            $guardClauses = self::splitGuardClause(
-                $statement,
-                $tokens,
-            );
+            $guardClauses = [];
+
+            if ($statement !== $statementToKeep) {
+                $guardClauses = self::splitGuardClause(
+                    $statement,
+                    $tokens,
+                );
+            }
 
             if (
                 [] !== $statements
-                && ([] !== $guardClauses || $hasSplitEveryPreviousStatement)
+                && ([] !== $guardClauses || $hasSplitEveryStatement)
                 && self::hasBlankLineBefore($statement, $tokens)
             ) {
                 $statements[] = new Node\Stmt\Nop();
@@ -104,7 +127,7 @@ final class SplitGuardClauseByConditionRector extends Rector\AbstractRector
 
             if ([] === $guardClauses) {
                 $statements[] = $statement;
-                $hasSplitEveryPreviousStatement = false;
+                $hasSplitEveryStatement = false;
 
                 continue;
             }
@@ -121,6 +144,13 @@ final class SplitGuardClauseByConditionRector extends Rector\AbstractRector
         }
 
         if (!$hasSplitStatement) {
+            return null;
+        }
+
+        if (
+            $hasAlternativeSyntax
+            && $hasSplitEveryStatement
+        ) {
             return null;
         }
 
@@ -303,16 +333,34 @@ final class SplitGuardClauseByConditionRector extends Rector\AbstractRector
         );
     }
 
+    private static function statementBeforeNextBranch(Node\Stmt\If_ $node): ?Node\Stmt
+    {
+        if (
+            [] === $node->elseifs
+            && !$node->else instanceof Node\Stmt\Else_
+        ) {
+            return null;
+        }
+
+        foreach (\array_reverse($node->stmts) as $statement) {
+            if (!$statement instanceof Node\Stmt\Nop) {
+                return $statement;
+            }
+        }
+
+        return null;
+    }
+
     /**
-     * @param Node\Stmt\Else_|Node\Stmt\ElseIf_ $node
-     * @param array<int, Token>                 $tokens
+     * @param Node\Stmt\Else_|Node\Stmt\ElseIf_|Node\Stmt\If_ $node
+     * @param array<int, Token>                               $tokens
      */
-    private static function hasBraces(
+    private static function tokenBeforeStatementsOf(
         Node $node,
         array $tokens
-    ): bool {
+    ): string {
         if ([] === $node->stmts) {
-            return false;
+            return '';
         }
 
         $position = self::startPositionOf($node->stmts[0]) - 1;
@@ -325,10 +373,10 @@ final class SplitGuardClauseByConditionRector extends Rector\AbstractRector
         }
 
         if (!isset($tokens[$position])) {
-            return false;
+            return '';
         }
 
-        return '{' === $tokens[$position]->text;
+        return $tokens[$position]->text;
     }
 
     /**

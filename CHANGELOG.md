@@ -11,6 +11,7 @@ For a full diff see [`1.26.0...main`][1.26.0...main].
 ### Fixed
 
 - Adjusted `Rules\Statements\Ifs\SplitGuardClauseByConditionRector` to keep the line breaks around a condition that spans multiple lines ([#560]), by [@localheinz]
+- Adjusted `Rules\Statements\Ifs\SplitGuardClauseByConditionRector` to no longer create invalid code from guard clauses in `if` statements with alternative syntax ([#561]), by [@localheinz]
 
 ## [`1.26.0`][1.26.0]
 
@@ -733,5 +734,6 @@ For a full diff see [`fd198f0...0.1.0`][fd198f0...0.1.0].
 [#558]: https://github.com/ergebnis/rector-rules/pull/558
 [#559]: https://github.com/ergebnis/rector-rules/pull/559
 [#560]: https://github.com/ergebnis/rector-rules/pull/560
+[#561]: https://github.com/ergebnis/rector-rules/pull/561
 
 [@localheinz]: https://github.com/localheinz

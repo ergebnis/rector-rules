@@ -33,6 +33,7 @@ This project provides the following rules for [`rector/rector`](https://github.c
 - [`Ergebnis\Rector\Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector`](#filesreferencenamespacedsymbolsrelativetonamespaceprefixrector)
 - [`Ergebnis\Rector\Rules\Files\RemoveAvoidableImportAliasRector`](#filesremoveavoidableimportaliasrector)
 - [`Ergebnis\Rector\Rules\PHPUnit\ReplaceTestAttributeWithTestPrefixRector`](#phpunitreplacetestattributewithtestprefixrector)
+- [`Ergebnis\Rector\Rules\Statements\Ifs\SplitGuardClauseByConditionRector`](#statementsifssplitguardclausebyconditionrector)
 
 ### Expressions\Arrays
 
@@ -164,6 +165,25 @@ Replaces #[Test] attributes with test method prefixes.
 ```
 
 💡 Find out more in the rule documentation for [`PHPUnit\ReplaceTestAttributeWithTestPrefixRector`](doc/rules/PHPUnit/ReplaceTestAttributeWithTestPrefixRector.md).
+
+### Statements\Ifs
+
+#### `Statements\Ifs\SplitGuardClauseByConditionRector`
+
+Splits guard clauses that combine conditions with || into one guard clause per condition.
+
+```diff
+-if ($value < 0 || $value > 100) {
++if ($value < 0) {
++    throw new \InvalidArgumentException('Value must be between 0 and 100.');
++}
++
++if ($value > 100) {
+     throw new \InvalidArgumentException('Value must be between 0 and 100.');
+ }
+```
+
+💡 Find out more in the rule documentation for [`Statements\Ifs\SplitGuardClauseByConditionRector`](doc/rules/Statements/Ifs/SplitGuardClauseByConditionRector.md).
 
 <!-- END RULES -->
 

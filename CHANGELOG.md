@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 For a full diff see [`1.26.0...main`][1.26.0...main].
 
+### Fixed
+
+- Adjusted `Rules\Statements\Ifs\SplitGuardClauseByConditionRector` to keep the line breaks around a condition that spans multiple lines ([#560]), by [@localheinz]
+
 ## [`1.26.0`][1.26.0]
 
 For a full diff see [`1.25.0...1.26.0`][1.25.0...1.26.0].
@@ -728,5 +732,6 @@ For a full diff see [`fd198f0...0.1.0`][fd198f0...0.1.0].
 [#551]: https://github.com/ergebnis/rector-rules/pull/551
 [#558]: https://github.com/ergebnis/rector-rules/pull/558
 [#559]: https://github.com/ergebnis/rector-rules/pull/559
+[#560]: https://github.com/ergebnis/rector-rules/pull/560
 
 [@localheinz]: https://github.com/localheinz

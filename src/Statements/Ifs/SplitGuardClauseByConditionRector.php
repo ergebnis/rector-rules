@@ -17,6 +17,7 @@ use PhpParser\Node;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitorAbstract;
 use PhpParser\Token;
+use Rector\NodeTypeResolver;
 use Rector\PhpParser;
 use Rector\Rector;
 use Symplify\RuleDocGenerator;
@@ -244,6 +245,20 @@ final class SplitGuardClauseByConditionRector extends Rector\AbstractRector
                 'stmts' => $statement->stmts,
             ]);
 
+            if (self::hasLineBreakBetweenOperands($condition, $tokens)) {
+                $guardClause = clone $statement;
+
+                $guardClause->cond = $condition;
+                $guardClause->setAttribute(
+                    'comments',
+                    [],
+                );
+                $guardClause->setAttribute(
+                    NodeTypeResolver\Node\AttributeKey::ORIGINAL_NODE,
+                    $statement,
+                );
+            }
+
             foreach ($nodeTraverser->traverse([$guardClause]) as $copy) {
                 $guardClauses[] = $copy;
             }
@@ -255,6 +270,37 @@ final class SplitGuardClauseByConditionRector extends Rector\AbstractRector
         );
 
         return $guardClauses;
+    }
+
+    /**
+     * @param array<int, Token> $tokens
+     */
+    private static function hasLineBreakBetweenOperands(
+        Node\Expr $condition,
+        array $tokens
+    ): bool {
+        if (
+            !$condition instanceof Node\Expr\BinaryOp\BooleanAnd
+            && !$condition instanceof Node\Expr\BinaryOp\LogicalAnd
+            && !$condition instanceof Node\Expr\BinaryOp\LogicalXor
+        ) {
+            return false;
+        }
+
+        for ($position = $condition->left->getEndTokenPos() + 1; $condition->right->getStartTokenPos() > $position; ++$position) {
+            if (!isset($tokens[$position])) {
+                continue;
+            }
+
+            if (\strpos($tokens[$position]->text, "\n") !== false) {
+                return true;
+            }
+        }
+
+        return self::hasLineBreakBetweenOperands(
+            $condition->left,
+            $tokens,
+        );
     }
 
     /**

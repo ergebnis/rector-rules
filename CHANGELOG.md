@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 For a full diff see [`1.25.0...main`][1.25.0...main].
 
+### Changed
+
+- Allowed installation of `nikic/php-parser:^4.19.5` ([#559]), by [@localheinz]
+
 ## [`1.25.0`][1.25.0]
 
 For a full diff see [`1.24.0...1.25.0`][1.24.0...1.25.0].
@@ -717,5 +721,6 @@ For a full diff see [`fd198f0...0.1.0`][fd198f0...0.1.0].
 [#549]: https://github.com/ergebnis/rector-rules/pull/549
 [#551]: https://github.com/ergebnis/rector-rules/pull/551
 [#558]: https://github.com/ergebnis/rector-rules/pull/558
+[#559]: https://github.com/ergebnis/rector-rules/pull/559
 
 [@localheinz]: https://github.com/localheinz

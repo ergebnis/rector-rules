@@ -112,11 +112,10 @@ final class UseImportRelativeToNamespacePrefixRectorConfigureTest extends Testin
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsNamespacePrefixesWhenItIsAListOfValidNamespacePrefixes(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\UseImportRelativeToNamespacePrefixRector::class);
 
         $rector->configure([
@@ -127,11 +126,10 @@ final class UseImportRelativeToNamespacePrefixRectorConfigureTest extends Testin
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsNamespacePrefixesWhenItIsAnEmptyList(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\UseImportRelativeToNamespacePrefixRector::class);
 
         $rector->configure([]);

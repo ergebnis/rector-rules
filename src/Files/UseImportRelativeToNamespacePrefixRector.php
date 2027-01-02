@@ -482,7 +482,7 @@ final class UseImportRelativeToNamespacePrefixRector extends Rector\AbstractRect
     ): void {
         $namespacePrefixWithSeparator = $namespacePrefix . '\\';
 
-        /** @var ?int $firstMatchIndex */
+        /** @var null|int $firstMatchIndex */
         $firstMatchIndex = null;
 
         /** @var list<int> $indicesToRemove */
@@ -530,7 +530,10 @@ final class UseImportRelativeToNamespacePrefixRector extends Rector\AbstractRect
             }
         }
 
-        if (!$hasParentImport && null !== $firstMatchIndex) {
+        if (
+            !$hasParentImport
+            && null !== $firstMatchIndex
+        ) {
             /** @var Node\Stmt\Use_ $firstMatchNode */
             $firstMatchNode = $containerNode->stmts[(int) $firstMatchIndex];
 

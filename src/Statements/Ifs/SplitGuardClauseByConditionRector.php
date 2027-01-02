@@ -279,6 +279,7 @@ final class SplitGuardClauseByConditionRector extends Rector\AbstractRector
                 $guardClause = clone $statement;
 
                 $guardClause->cond = $condition;
+
                 $guardClause->setAttribute(
                     'comments',
                     [],

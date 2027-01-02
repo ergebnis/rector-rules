@@ -85,11 +85,10 @@ final class SortAssociativeArrayByKeyRectorConfigureTest extends Testing\PHPUnit
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsValidConfiguration(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Expressions\Arrays\SortAssociativeArrayByKeyRector::class);
 
         $rector->configure([
@@ -98,11 +97,10 @@ final class SortAssociativeArrayByKeyRectorConfigureTest extends Testing\PHPUnit
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsEmptyConfiguration(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Expressions\Arrays\SortAssociativeArrayByKeyRector::class);
 
         $rector->configure([]);

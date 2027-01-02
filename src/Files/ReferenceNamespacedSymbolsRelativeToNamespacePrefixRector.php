@@ -951,7 +951,7 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector extends Re
         NamespacePrefixes $moreSpecificNamespacePrefixes,
         bool $requiresNamespacePrefixImport
     ): void {
-        /** @var ?int $firstMatchIndex */
+        /** @var null|int $firstMatchIndex */
         $firstMatchIndex = null;
 
         /** @var list<int> $indicesToRemove */
@@ -1085,7 +1085,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector extends Re
             return;
         }
 
-        if (!$hasNamespacePrefixImport && null !== $firstMatchIndex) {
+        if (
+            !$hasNamespacePrefixImport
+            && null !== $firstMatchIndex
+        ) {
             $firstMatchNode = $containerNode->stmts[(int) $firstMatchIndex];
 
             if (\in_array($firstMatchIndex, $indicesToRemove, true)) {
@@ -1137,7 +1140,7 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector extends Re
             !$hasNamespacePrefixImport
             && null === $firstMatchIndex
         ) {
-            /** @var ?int $parentImportIndex */
+            /** @var null|int $parentImportIndex */
             $parentImportIndex = null;
 
             foreach ($containerNode->stmts as $index => $statement) {

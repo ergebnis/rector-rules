@@ -649,6 +649,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
         private static function anchorFor(string $heading): string
         {
             $anchor = \strtolower($heading);
+
             $anchor = \preg_replace(
                 '/[^a-z0-9\s-]/',
                 '',

@@ -65,11 +65,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorConfigureTe
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsForceRelativeReferences(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector::class);
 
         $rector->configure([
@@ -178,11 +177,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorConfigureTe
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsNamespacePrefixesWhenItIsAListOfValidNamespacePrefixes(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector::class);
 
         $rector->configure([
@@ -193,11 +191,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorConfigureTe
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsNamespacePrefixesWhenItIsAnEmptyList(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector::class);
 
         $rector->configure([]);
@@ -328,11 +325,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorConfigureTe
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsParentNamespacePrefixesWhenItIsAListOfValidParentNamespacePrefixes(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector::class);
 
         $rector->configure([
@@ -343,11 +339,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorConfigureTe
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsParentNamespacePrefixesWhenItIsAListWithASingleSegmentParentNamespacePrefix(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector::class);
 
         $rector->configure([
@@ -357,11 +352,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorConfigureTe
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsCombinedNamespacePrefixesAndParentNamespacePrefixes(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector::class);
 
         $rector->configure([
@@ -374,11 +368,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorConfigureTe
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsOverlapBetweenNamespacePrefixesAndParentNamespacePrefixes(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector::class);
 
         $rector->configure([
@@ -402,11 +395,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorConfigureTe
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsDiscoverNamespacePrefixes(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector::class);
 
         $rector->configure([
@@ -414,11 +406,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorConfigureTe
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsCombinedDiscoverNamespacePrefixesAndNamespacePrefixes(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector::class);
 
         $rector->configure([
@@ -429,11 +420,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorConfigureTe
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsCombinedDiscoverNamespacePrefixesAndParentNamespacePrefixes(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector::class);
 
         $rector->configure([
@@ -444,11 +434,10 @@ final class ReferenceNamespacedSymbolsRelativeToNamespacePrefixRectorConfigureTe
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsCombinedDiscoverNamespacePrefixesAndNamespacePrefixesAndParentNamespacePrefixes(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Files\ReferenceNamespacedSymbolsRelativeToNamespacePrefixRector::class);
 
         $rector->configure([

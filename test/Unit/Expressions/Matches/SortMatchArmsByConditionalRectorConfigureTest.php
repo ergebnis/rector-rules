@@ -85,11 +85,10 @@ final class SortMatchArmsByConditionalRectorConfigureTest extends Testing\PHPUni
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsValidConfiguration(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Expressions\Matches\SortMatchArmsByConditionalRector::class);
 
         $rector->configure([
@@ -98,11 +97,10 @@ final class SortMatchArmsByConditionalRectorConfigureTest extends Testing\PHPUni
         ]);
     }
 
-    /**
-     * @doesNotPerformAssertions
-     */
     public function testConfigureAcceptsEmptyConfiguration(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $rector = $this->make(Rules\Expressions\Matches\SortMatchArmsByConditionalRector::class);
 
         $rector->configure([]);
